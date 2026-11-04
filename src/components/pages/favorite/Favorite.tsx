@@ -17,7 +17,7 @@ const Favorite: FC = () => {
         price: fav.product?.price,
         newPrice: fav.product?.newPrice,
         isActive: fav.product?.isActive,
-        productImages: fav.product?.images?.map((url) => ({ url })) ?? [],
+        productImages: fav.product?.productImages ?? [],
       })) ?? [];
 
   return (

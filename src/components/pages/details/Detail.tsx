@@ -85,16 +85,22 @@ const Detail: FC = () => {
 
   const price       = product.price ?? 0;
   const newPrice    = product.newPrice ?? null;
-  const stockCount  = product.stockCount ?? 0;
+  const variants    = product.variants ?? [];
+  const sizes       = product.sizes ?? [];
+  const activeColor = selectedColor ?? product.colors?.[0] ?? null;
+  const activeSize  = selectedSize ?? (sizes.length === 1 ? sizes[0] : null);
+  const selectedVariant = variants.find((v) => v.size === activeSize && v.color === activeColor);
+  // Until a size is chosen the page can only speak for the whole product
+  const stockCount  = activeSize ? (selectedVariant?.stockCount ?? 0) : (product.stockCount ?? 0);
+  const orderQuantity = Math.min(quantity, Math.max(stockCount, 1));
+  const variantPrice = selectedVariant?.price ?? null;
   const soldCount   = product.soldCount ?? 0;
   const imgs        = (product.productImages?.map((img) => img.url).filter(Boolean) as string[]) ?? [];
   const mainImg     = activeImage ?? imgs[0];
-  const displayPrice  = Number(newPrice ?? price).toLocaleString("ru-RU");
-  const discountPct   = getDiscountPercent(price, newPrice);
-  const isInCart  = cartData?.items?.some((i) => i.product?.id === product.id);
+  const displayPrice  = Number(variantPrice ?? newPrice ?? price).toLocaleString("ru-RU");
+  const discountPct   = variantPrice === null ? getDiscountPercent(price, newPrice) : 0;
+  const isInCart  = cartData?.items?.some((i) => i.variant?.id === selectedVariant?.id);
   const isFav     = favorite?.favorites?.some((i: any) => i.product.id === product.id);
-  const sizes      = product.sizes ?? [];
-  const activeColor = selectedColor ?? product.colors?.[0] ?? null;
   const rating      = product.store?.rating;
   const reviewCount = (product as any)._count?.reviews as number | undefined;
 
@@ -104,9 +110,9 @@ const Detail: FC = () => {
   };
 
   const handleAddToCart = () => {
-    if (sizes.length > 0 && !selectedSize) { setSizeError(true); return; }
+    if (!selectedVariant?.id || !selectedVariant.stockCount) { setSizeError(true); return; }
     setSizeError(false);
-    if (product.id) addToCart(product.id, quantity);
+    addToCart(selectedVariant.id, orderQuantity);
   };
 
   return (
@@ -329,7 +335,7 @@ const Detail: FC = () => {
             <motion.div className={scss.sizeBlock} {...(reduce ? {} : fadeUp(0.26))}>
               <div className={scss.sizeHead}>
                 <p className={scss.fieldLabel}>
-                  Размер {selectedSize && <strong>{selectedSize}</strong>}
+                  Размер {activeSize && <strong>{activeSize}</strong>}
                 </p>
                 <button className={scss.sizeGuide} type="button">Таблица размеров</button>
               </div>
@@ -339,7 +345,8 @@ const Detail: FC = () => {
                     key={s}
                     type="button"
                     onClick={() => { setSelectedSize(s); setSizeError(false); }}
-                    className={`${scss.sizeChip} ${selectedSize === s ? scss.sizeChipOn : ""}`}
+                    disabled={!variants.some((v) => v.size === s && v.color === activeColor && v.stockCount)}
+                    className={`${scss.sizeChip} ${activeSize === s ? scss.sizeChipOn : ""}`}
                     whileHover={reduce ? {} : { scale: 1.05 }}
                     whileTap={reduce ? {} : { scale: 0.94 }}
                     transition={{ duration: 0.12 }}
@@ -358,18 +365,18 @@ const Detail: FC = () => {
             <div className={scss.qtyControl}>
               <motion.button
                 className={scss.qtyBtn}
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                disabled={quantity <= 1}
+                onClick={() => setQuantity(Math.max(1, orderQuantity - 1))}
+                disabled={orderQuantity <= 1}
                 whileTap={reduce ? {} : { scale: 0.88 }}
                 transition={{ duration: 0.1 }}
               >
                 −
               </motion.button>
-              <span className={scss.qtyVal}>{quantity}</span>
+              <span className={scss.qtyVal}>{orderQuantity}</span>
               <motion.button
                 className={scss.qtyBtn}
-                onClick={() => setQuantity(Math.min(stockCount || 99, quantity + 1))}
-                disabled={stockCount > 0 && quantity >= stockCount}
+                onClick={() => setQuantity(Math.min(stockCount || 99, orderQuantity + 1))}
+                disabled={stockCount > 0 && orderQuantity >= stockCount}
                 whileTap={reduce ? {} : { scale: 0.88 }}
                 transition={{ duration: 0.1 }}
               >

@@ -29,7 +29,13 @@ import type {
   GetShops200,
   GetShopsId200,
   GetShopsIdParams,
+  GetShopsOrders200,
+  GetShopsOrdersParams,
+  GetShopsOrdersSummary200,
+  GetShopsOrdersSummaryParams,
   GetShopsParams,
+  Order,
+  PatchShopsOrdersOrderIdTrackingBody,
   UpdateShopInput
 } from '../../models';
 
@@ -571,3 +577,375 @@ export function useGetShopsId<TData = Awaited<ReturnType<typeof getShopsId>>, TE
 
 
 
+/**
+ * @summary Заказы моего магазина
+ */
+export const getShopsOrders = (
+    params?: GetShopsOrdersParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<GetShopsOrders200>(
+      {url: `/shops/orders`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getGetShopsOrdersQueryKey = (params?: GetShopsOrdersParams,) => {
+    return [
+    `/shops/orders`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetShopsOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getShopsOrders>>, TError = void>(params?: GetShopsOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrders>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetShopsOrdersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getShopsOrders>>> = ({ signal }) => getShopsOrders(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getShopsOrders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetShopsOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof getShopsOrders>>>
+export type GetShopsOrdersQueryError = void
+
+
+export function useGetShopsOrders<TData = Awaited<ReturnType<typeof getShopsOrders>>, TError = void>(
+ params: undefined |  GetShopsOrdersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrders>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShopsOrders>>,
+          TError,
+          Awaited<ReturnType<typeof getShopsOrders>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetShopsOrders<TData = Awaited<ReturnType<typeof getShopsOrders>>, TError = void>(
+ params?: GetShopsOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrders>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShopsOrders>>,
+          TError,
+          Awaited<ReturnType<typeof getShopsOrders>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetShopsOrders<TData = Awaited<ReturnType<typeof getShopsOrders>>, TError = void>(
+ params?: GetShopsOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrders>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Заказы моего магазина
+ */
+
+export function useGetShopsOrders<TData = Awaited<ReturnType<typeof getShopsOrders>>, TError = void>(
+ params?: GetShopsOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrders>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetShopsOrdersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+/**
+ * @summary Сводка заказов магазина для дашборда и аналитики (без контактов покупателей)
+ */
+export const getShopsOrdersSummary = (
+    params: GetShopsOrdersSummaryParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<GetShopsOrdersSummary200>(
+      {url: `/shops/orders/summary`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getGetShopsOrdersSummaryQueryKey = (params?: GetShopsOrdersSummaryParams,) => {
+    return [
+    `/shops/orders/summary`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetShopsOrdersSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError = void>(params: GetShopsOrdersSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetShopsOrdersSummaryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getShopsOrdersSummary>>> = ({ signal }) => getShopsOrdersSummary(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetShopsOrdersSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getShopsOrdersSummary>>>
+export type GetShopsOrdersSummaryQueryError = void
+
+
+export function useGetShopsOrdersSummary<TData = Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError = void>(
+ params: GetShopsOrdersSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShopsOrdersSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getShopsOrdersSummary>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetShopsOrdersSummary<TData = Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError = void>(
+ params: GetShopsOrdersSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShopsOrdersSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getShopsOrdersSummary>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetShopsOrdersSummary<TData = Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError = void>(
+ params: GetShopsOrdersSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Сводка заказов магазина для дашборда и аналитики (без контактов покупателей)
+ */
+
+export function useGetShopsOrdersSummary<TData = Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError = void>(
+ params: GetShopsOrdersSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getShopsOrdersSummary>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetShopsOrdersSummaryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+/**
+ * @summary Отменить заказ продавцом (до отправки) и вернуть остатки
+ */
+export const patchShopsOrdersOrderIdCancel = (
+    orderId: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/shops/orders/${orderId}/cancel`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+export const getPatchShopsOrdersOrderIdCancelMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdCancel>>, TError,{orderId: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdCancel>>, TError,{orderId: number}, TContext> => {
+
+const mutationKey = ['patchShopsOrdersOrderIdCancel'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchShopsOrdersOrderIdCancel>>, {orderId: number}> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  patchShopsOrdersOrderIdCancel(orderId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchShopsOrdersOrderIdCancelMutationResult = NonNullable<Awaited<ReturnType<typeof patchShopsOrdersOrderIdCancel>>>
+
+    export type PatchShopsOrdersOrderIdCancelMutationError = void
+
+    /**
+ * @summary Отменить заказ продавцом (до отправки) и вернуть остатки
+ */
+export const usePatchShopsOrdersOrderIdCancel = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdCancel>>, TError,{orderId: number}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchShopsOrdersOrderIdCancel>>,
+        TError,
+        {orderId: number},
+        TContext
+      > => {
+      return useMutation(getPatchShopsOrdersOrderIdCancelMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Указать трек-номер заказа (в работе или в пути)
+ */
+export const patchShopsOrdersOrderIdTracking = (
+    orderId: number,
+    patchShopsOrdersOrderIdTrackingBody: PatchShopsOrdersOrderIdTrackingBody,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/shops/orders/${orderId}/tracking`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchShopsOrdersOrderIdTrackingBody, signal
+    },
+      );
+    }
+
+
+
+export const getPatchShopsOrdersOrderIdTrackingMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdTracking>>, TError,{orderId: number;data: PatchShopsOrdersOrderIdTrackingBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdTracking>>, TError,{orderId: number;data: PatchShopsOrdersOrderIdTrackingBody}, TContext> => {
+
+const mutationKey = ['patchShopsOrdersOrderIdTracking'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchShopsOrdersOrderIdTracking>>, {orderId: number;data: PatchShopsOrdersOrderIdTrackingBody}> = (props) => {
+          const {orderId,data} = props ?? {};
+
+          return  patchShopsOrdersOrderIdTracking(orderId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchShopsOrdersOrderIdTrackingMutationResult = NonNullable<Awaited<ReturnType<typeof patchShopsOrdersOrderIdTracking>>>
+    export type PatchShopsOrdersOrderIdTrackingMutationBody = PatchShopsOrdersOrderIdTrackingBody
+    export type PatchShopsOrdersOrderIdTrackingMutationError = void
+
+    /**
+ * @summary Указать трек-номер заказа (в работе или в пути)
+ */
+export const usePatchShopsOrdersOrderIdTracking = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdTracking>>, TError,{orderId: number;data: PatchShopsOrdersOrderIdTrackingBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchShopsOrdersOrderIdTracking>>,
+        TError,
+        {orderId: number;data: PatchShopsOrdersOrderIdTrackingBody},
+        TContext
+      > => {
+      return useMutation(getPatchShopsOrdersOrderIdTrackingMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Перевести заказ на следующий статус (PENDING/PAID→PROCESSING→SHIPPED→COMPLETED)
+ */
+export const patchShopsOrdersOrderIdAdvance = (
+    orderId: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Order>(
+      {url: `/shops/orders/${orderId}/advance`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+export const getPatchShopsOrdersOrderIdAdvanceMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdAdvance>>, TError,{orderId: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdAdvance>>, TError,{orderId: number}, TContext> => {
+
+const mutationKey = ['patchShopsOrdersOrderIdAdvance'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchShopsOrdersOrderIdAdvance>>, {orderId: number}> = (props) => {
+          const {orderId} = props ?? {};
+
+          return  patchShopsOrdersOrderIdAdvance(orderId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchShopsOrdersOrderIdAdvanceMutationResult = NonNullable<Awaited<ReturnType<typeof patchShopsOrdersOrderIdAdvance>>>
+
+    export type PatchShopsOrdersOrderIdAdvanceMutationError = void
+
+    /**
+ * @summary Перевести заказ на следующий статус (PENDING/PAID→PROCESSING→SHIPPED→COMPLETED)
+ */
+export const usePatchShopsOrdersOrderIdAdvance = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchShopsOrdersOrderIdAdvance>>, TError,{orderId: number}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchShopsOrdersOrderIdAdvance>>,
+        TError,
+        {orderId: number},
+        TContext
+      > => {
+      return useMutation(getPatchShopsOrdersOrderIdAdvanceMutationOptions(options), queryClient);
+    }

@@ -941,3 +941,9 @@ $radius-btn: 100px;
 .stickyBtnGreen {
   background: #27ae60;
 }
+
+.sizeChip:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}

@@ -26,8 +26,8 @@ export const useCartAddAction = () => {
   });
 
   const handleAddToCart = useCallback(
-    (productId: number, quantity = 1) => {
-      const promise = addToCartMutation({ data: { productId, quantity } });
+    (variantId: number, quantity = 1) => {
+      const promise = addToCartMutation({ data: { variantId, quantity } });
       toast.promise(promise, {
         loading: "Добавляем в корзину...",
         success: "Товар добавлен в корзину 🛒",

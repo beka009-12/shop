@@ -93,12 +93,13 @@ const Detail: FC = () => {
   // Until a size is chosen the page can only speak for the whole product
   const stockCount  = activeSize ? (selectedVariant?.stockCount ?? 0) : (product.stockCount ?? 0);
   const orderQuantity = Math.min(quantity, Math.max(stockCount, 1));
-  const variantPrice = selectedVariant?.price ?? null;
+  const basePrice = selectedVariant?.price ?? price;
+  const finalPrice = selectedVariant?.finalPrice ?? newPrice ?? price;
   const soldCount   = product.soldCount ?? 0;
   const imgs        = (product.productImages?.map((img) => img.url).filter(Boolean) as string[]) ?? [];
   const mainImg     = activeImage ?? imgs[0];
-  const displayPrice  = Number(variantPrice ?? newPrice ?? price).toLocaleString("ru-RU");
-  const discountPct   = variantPrice === null ? getDiscountPercent(price, newPrice) : 0;
+  const displayPrice  = Number(finalPrice).toLocaleString("ru-RU");
+  const discountPct   = getDiscountPercent(basePrice, finalPrice);
   const isInCart  = cartData?.items?.some((i) => i.variant?.id === selectedVariant?.id);
   const isFav     = favorite?.favorites?.some((i: any) => i.product.id === product.id);
   const rating      = product.store?.rating;
@@ -296,7 +297,7 @@ const Detail: FC = () => {
               {discountPct > 0 && <span className={scss.discountChip}>−{discountPct}%</span>}
             </div>
             {discountPct > 0 && (
-              <span className={scss.priceOld}>{Number(price).toLocaleString("ru-RU")} сом</span>
+              <span className={scss.priceOld}>{Number(basePrice).toLocaleString("ru-RU")} сом</span>
             )}
           </motion.div>
 
@@ -474,7 +475,7 @@ const Detail: FC = () => {
           <div className={scss.stickyPrices}>
             <span className={scss.stickyPrice}>{displayPrice} сом</span>
             {discountPct > 0 && (
-              <span className={scss.stickyOld}>{Number(price).toLocaleString("ru-RU")}</span>
+              <span className={scss.stickyOld}>{Number(basePrice).toLocaleString("ru-RU")}</span>
             )}
           </div>
           {isInCart ? (

@@ -39,7 +39,7 @@ beforeEach(() => {
     stockCount: 10,
     sizes: ["M"],
     colors: ["black"],
-    variants: [{ id: 21, size: "M", color: "black", stockCount: 10, price: null }],
+    variants: [{ id: 21, size: "M", color: "black", stockCount: 10, price: null, finalPrice: "9000" }],
     productImages: [],
   };
 });
@@ -67,12 +67,13 @@ describe("Detail", () => {
       product.current = {
         ...product.current,
         stockCount: 7,
-        sizes: ["M", "L"],
+        sizes: ["M", "L", "XL"],
         colors: ["black", "white"],
         variants: [
-          { id: 31, size: "M", color: "black", stockCount: 2, price: null },
-          { id: 32, size: "L", color: "black", stockCount: 0, price: null },
-          { id: 33, size: "L", color: "white", stockCount: 5, price: "15000" },
+          { id: 31, size: "M", color: "black", stockCount: 2, price: null, finalPrice: "9000" },
+          { id: 32, size: "L", color: "black", stockCount: 0, price: null, finalPrice: "9000" },
+          { id: 33, size: "L", color: "white", stockCount: 5, price: "15000", finalPrice: "15000" },
+          { id: 34, size: "XL", color: "white", stockCount: 5, price: "20000", finalPrice: "15000" },
         ],
       };
     });
@@ -117,6 +118,16 @@ describe("Detail", () => {
 
       expect(plus).toBeDisabled();
       expect(screen.getByText("● В наличии · 2 шт")).toBeInTheDocument();
+    });
+
+    it("shows the promotion on the variant's own price", async () => {
+      render(<Detail />);
+
+      await userEvent.click(screen.getByTitle("white"));
+      await userEvent.click(screen.getByRole("button", { name: "XL" }));
+
+      expect(screen.getAllByText("−25%").length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/20\s000/).length).toBeGreaterThan(0);
     });
 
     it("shows the variant's own price without the discount", async () => {

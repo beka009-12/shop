@@ -11,7 +11,13 @@ const cartQuery = vi.hoisted(() => ({
   isLoading: false,
   data: {
     items: [
-      { id: 10, quantity: 2, product: { id: 1, title: "Куртка", price: "1000", newPrice: "800" } },
+      {
+        id: 10,
+        quantity: 2,
+        unitPrice: "800",
+        product: { id: 1, title: "Куртка", price: "1000", newPrice: "800" },
+        variant: { id: 77, size: "XL", color: "чёрный", stockCount: 5 },
+      },
     ],
   },
 }));
@@ -22,8 +28,8 @@ vi.mock("@/api/generated/endpoints/cart/cart", () => ({
   getGetCartQueryKey: () => ["/cart"],
   useGetCart: () => cartQuery,
   useDeleteCartClear: () => ({ mutate: vi.fn() }),
-  useDeleteCartProductId: () => ({ mutate: vi.fn() }),
-  usePatchCartProductId: () => ({ mutate: updateQuantity }),
+  useDeleteCartVariantId: () => ({ mutate: vi.fn() }),
+  usePatchCartVariantId: () => ({ mutate: updateQuantity }),
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -47,6 +53,13 @@ describe("Order (cart page)", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Увеличить" }));
 
-    expect(updateQuantity).toHaveBeenCalledWith({ productId: 1, data: { quantity: 3 } });
+    expect(updateQuantity).toHaveBeenCalledWith({ variantId: 77, data: { quantity: 3 } });
+  });
+
+  it("shows the size and color the buyer chose", () => {
+    render(<Order />, { wrapper });
+
+    expect(screen.getByText(/XL/)).toBeInTheDocument();
+    expect(screen.getByText(/чёрный/)).toBeInTheDocument();
   });
 });

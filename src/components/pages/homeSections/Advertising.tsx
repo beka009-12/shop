@@ -8,9 +8,17 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 import { useRouter } from "next/navigation";
 import { useGetBannerActive } from "@/api/generated/endpoints/banner/banner";
-import { BannerItem, BannerProductEntry } from "@/api/generated/models";
+import { BannerItem, BannerTheme } from "@/api/generated/models";
+import { bannerDeadline, promotionLabel } from "@/utils/banner";
 import Image from "next/image";
 import AdvertisingSceleton from "@/utils/ui/sceletons/AdvertisingSceleton";
+
+const THEME_CLASS: Record<BannerTheme, string> = {
+  RED: scss.red,
+  DARK: scss.green,
+  LIGHT: scss.blue,
+  ACCENT: scss.amber,
+};
 
 const Advertising: FC = () => {
   const router = useRouter();
@@ -50,17 +58,27 @@ const Advertising: FC = () => {
           className={scss.swiper}
         >
           {banners.map((banner) => {
-            const products: BannerProductEntry[] = banner.products ?? [];
+            const products = banner.promotion?.products ?? [];
             // API возвращает @maxItems 3, но на всякий случай
             const visibleProducts = products.slice(0, 3);
             // Количество оставшихся — приходит с бэка (может быть поле totalCount)
             // Пока считаем что API отдаёт максимум 3, остальное — в магазине
             const hasMore = products.length >= 3;
+            const deadline = bannerDeadline(banner);
 
             return (
               <SwiperSlide key={banner.id}>
-                <div className={`${scss.slide} ${scss[banner.color ?? "red"]}`}>
-                  <span className={scss.decoNum}>{banner.decoNum}</span>
+                <div className={`${scss.slide} ${THEME_CLASS[banner.theme ?? "RED"]}`}>
+                  {banner.imageUrl && (
+                    <Image
+                      src={banner.imageUrl}
+                      alt=""
+                      fill
+                      unoptimized
+                      className={scss.slideImage}
+                    />
+                  )}
+                  <span className={scss.decoNum}>{promotionLabel(banner.promotion)}</span>
 
                   {/* ── LEFT ── */}
                   <div className={scss.left}>
@@ -81,22 +99,18 @@ const Advertising: FC = () => {
                       )}
                     </div>
 
-                    <span className={scss.promoTag}>{banner.promoTag}</span>
+                    <h2 className={scss.title}>{banner.title}</h2>
 
-                    <h2 className={scss.title}>
-                      {banner.title} <em>{banner.accent}</em>
-                    </h2>
+                    {banner.subtitle && <p className={scss.sub}>{banner.subtitle}</p>}
 
-                    <p className={scss.sub}>{banner.description}</p>
-
-                    <div className={scss.deadlineRow}>
-                      <span className={scss.dlLabel}>Акция до</span>
-                      {banner.deadline && (
-                        <span className={scss.dlVal}>
-                          {formatDate(banner.deadline)}
+                    {deadline && (
+                      <div className={scss.deadlineRow}>
+                        <span className={scss.dlLabel}>
+                          {banner.promotion ? "Акция до" : "До"}
                         </span>
-                      )}
-                    </div>
+                        <span className={scss.dlVal}>{formatDate(deadline)}</span>
+                      </div>
+                    )}
 
                     <button
                       className={scss.btn}
@@ -107,6 +121,7 @@ const Advertising: FC = () => {
                   </div>
 
                   {/* ── RIGHT ── */}
+                  {visibleProducts.length > 0 && (
                   <div className={scss.right}>
                     <span className={scss.rightLabel}>Товары по акции</span>
 
@@ -116,13 +131,13 @@ const Advertising: FC = () => {
                         if (!p) return null;
 
                         const discount = calcDiscount(
-                          entry.originalPrice ?? p.price ?? "0",
+                          p.price ?? "0",
                           p.newPrice ?? null,
                         );
                         const displayPrice = p.newPrice
                           ? Number(p.newPrice)
                           : Number(p.price);
-                        const img = p.images?.[0];
+                        const img = p.productImages?.[0]?.url;
 
                         return (
                           <div
@@ -176,6 +191,7 @@ const Advertising: FC = () => {
                       </button>
                     )}
                   </div>
+                  )}
                 </div>
               </SwiperSlide>
             );

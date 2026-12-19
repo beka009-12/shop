@@ -11,12 +11,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetCart,
   useDeleteCartClear,
-  useDeleteCartProductId,
-  usePatchCartProductId,
+  useDeleteCartVariantId,
+  usePatchCartVariantId,
   getGetCartQueryKey,
 } from "@/api/generated/endpoints/cart/cart";
 import type { CartItem } from "@/api/generated/models";
-import { getEffectivePrice } from "@/utils/price";
 
 const serverQuantities = (items: CartItem[] = []): Record<number, number> =>
   Object.fromEntries(items.map((item) => [item.id!, item.quantity || 1]));
@@ -26,7 +25,7 @@ const Order: FC = () => {
   const queryClient = useQueryClient();
   const { data: cartData, isLoading } = useGetCart();
 
-  const { mutate: deleteById } = useDeleteCartProductId({
+  const { mutate: deleteById } = useDeleteCartVariantId({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
@@ -59,7 +58,7 @@ const Order: FC = () => {
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const summaryRef = useRef<HTMLDivElement>(null);
 
-  const { mutate: updateQuantity } = usePatchCartProductId({
+  const { mutate: updateQuantity } = usePatchCartVariantId({
     mutation: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetCartQueryKey() });
@@ -91,9 +90,8 @@ const Order: FC = () => {
     };
   }, [cartItems.length]);
 
-  // The backend charges newPrice when it is set, so the cart must total the same way
-  const unitPrice = (item: CartItem) =>
-    getEffectivePrice(item.product?.price, item.product?.newPrice);
+  // The API prices each line, so the cart totals exactly what checkout will charge
+  const unitPrice = (item: CartItem) => Number(item.unitPrice ?? 0);
 
   const subtotal = cartItems.reduce((acc, item) => {
     const qty = quantities[item.id!] || item.quantity || 1;
@@ -104,24 +102,16 @@ const Order: FC = () => {
   const total = subtotal - discount;
 
   const changeQuantity = (item: CartItem, next: number) => {
-    const productId = item.product?.id;
-    if (!productId || next < 1) return;
+    const variantId = item.variant?.id;
+    if (!variantId || next < 1) return;
     setQuantities((prev) => ({ ...prev, [item.id!]: next }));
-    updateQuantity({ productId, data: { quantity: next } });
+    updateQuantity({ variantId, data: { quantity: next } });
   };
 
   const handlePromo = () => {
     if (!promoCode.trim()) return;
     setPromoApplied(true);
     toast.success("Промокод применён — скидка 10%");
-  };
-
-  const size: Record<number, string> = {
-    1: "S",
-    2: "M",
-    3: "L",
-    4: "XL",
-    5: "XXL",
   };
 
   if (isLoading) return <OrderSkeleton count={3} />;
@@ -198,7 +188,7 @@ const Order: FC = () => {
                               </span>
                             )}
                             <span className={scss.cardSize}>
-                              Размер: {size[1]}
+                              Размер: {item.variant?.size} · Цвет: {item.variant?.color}
                             </span>
                           </div>
                           <div className={scss.cardPrices}>
@@ -236,7 +226,7 @@ const Order: FC = () => {
                           <button
                             className={scss.delBtn}
                             onClick={() =>
-                              deleteById({ productId: item.product?.id! })
+                              deleteById({ variantId: item.variant?.id! })
                             }
                             aria-label="Удалить"
                           >

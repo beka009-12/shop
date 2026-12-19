@@ -9,12 +9,20 @@
 export interface OrderItem {
   id?: number;
   productId?: number;
+  /** @nullable */
+  variantId?: number | null;
+  /** @nullable */
+  sizeAtBuy?: string | null;
+  /** @nullable */
+  colorAtBuy?: string | null;
   quantity?: number;
-  /** Цена на момент покупки */
+  /** Базовая цена на момент покупки */
   priceAtBuy?: number;
+  /** Сколько заплатили за штуку */
+  finalPriceAtBuy?: number;
   /**
      * Акционная цена на момент покупки
      * @nullable
      */
-  newPriceAtBuy?: number | null;
+  promotionId?: number | null;
 }

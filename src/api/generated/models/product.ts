@@ -9,6 +9,7 @@ import type { Category } from './category';
 import type { ProductGender } from './productGender';
 import type { ProductImage } from './productImage';
 import type { ProductSeason } from './productSeason';
+import type { ProductVariant } from './productVariant';
 import type { Store } from './store';
 
 export interface Product {
@@ -20,8 +21,14 @@ export interface Product {
   newPrice?: number | null;
   /** @nullable */
   brandName?: string | null;
-  /** @nullable */
-  sku?: string | null;
+  /** Скидка для бейджа, 0 без акции */
+  discountPercent?: number;
+  /**
+     * Только в ответе владельцу. Скидка, которую продавец ввёл сам, без акций баннеров
+     * @nullable
+     */
+  manualPrice?: number | null;
+  variants?: ProductVariant[];
   sizes?: string[];
   colors?: string[];
   /** @nullable */

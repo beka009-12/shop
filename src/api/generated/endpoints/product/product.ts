@@ -27,6 +27,8 @@ import type {
 import type {
   CreateProductInput,
   DeleteCommodityProductDeleteId200,
+  DeleteCommodityProductIdImagesImageId200,
+  GetCommodityMyProducts200,
   GetCommodityProductOwnerId200,
   GetCommodityProductUserId200,
   GetCommodityProductsByCategoryCategoryId200,
@@ -36,7 +38,9 @@ import type {
   InfiniteResponse,
   PatchCommodityProductUpdateId200,
   PostCommodityCreateProduct201,
-  PostCommodityCreateProductBody
+  PostCommodityCreateProductBody,
+  PostCommodityProductIdImages201,
+  PostCommodityProductIdImagesBody
 } from '../../models';
 
 import { customInstance } from '../../../index';
@@ -532,16 +536,14 @@ formData.append(`categoryId`, postCommodityCreateProductBody.categoryId.toString
 if(postCommodityCreateProductBody.brandName !== undefined && postCommodityCreateProductBody.brandName !== null) {
  formData.append(`brandName`, postCommodityCreateProductBody.brandName);
  }
-postCommodityCreateProductBody.sizes.forEach(value => formData.append(`sizes`, value));
-postCommodityCreateProductBody.colors.forEach(value => formData.append(`colors`, value));
+if(postCommodityCreateProductBody.variants !== undefined) {
+ postCommodityCreateProductBody.variants.forEach(value => formData.append(`variants`, JSON.stringify(value)));
+ }
 if(postCommodityCreateProductBody.material !== undefined && postCommodityCreateProductBody.material !== null) {
  formData.append(`material`, postCommodityCreateProductBody.material);
  }
 formData.append(`gender`, postCommodityCreateProductBody.gender);
 formData.append(`season`, postCommodityCreateProductBody.season);
-if(postCommodityCreateProductBody.stockCount !== undefined) {
- formData.append(`stockCount`, postCommodityCreateProductBody.stockCount.toString())
- }
 
 postCommodityCreateProductBody.images.forEach(value => formData.append(`images`, value));
 
@@ -722,4 +724,223 @@ export const useDeleteCommodityProductDeleteId = <TError = void,
         TContext
       > => {
       return useMutation(getDeleteCommodityProductDeleteIdMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Все товары текущего продавца
+ */
+export const getCommodityMyProducts = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<GetCommodityMyProducts200>(
+      {url: `/commodity/my-products`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetCommodityMyProductsQueryKey = () => {
+    return [
+    `/commodity/my-products`
+    ] as const;
+    }
+
+
+export const getGetCommodityMyProductsQueryOptions = <TData = Awaited<ReturnType<typeof getCommodityMyProducts>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommodityMyProducts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCommodityMyProductsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCommodityMyProducts>>> = ({ signal }) => getCommodityMyProducts(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCommodityMyProducts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCommodityMyProductsQueryResult = NonNullable<Awaited<ReturnType<typeof getCommodityMyProducts>>>
+export type GetCommodityMyProductsQueryError = void
+
+
+export function useGetCommodityMyProducts<TData = Awaited<ReturnType<typeof getCommodityMyProducts>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommodityMyProducts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommodityMyProducts>>,
+          TError,
+          Awaited<ReturnType<typeof getCommodityMyProducts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommodityMyProducts<TData = Awaited<ReturnType<typeof getCommodityMyProducts>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommodityMyProducts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCommodityMyProducts>>,
+          TError,
+          Awaited<ReturnType<typeof getCommodityMyProducts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCommodityMyProducts<TData = Awaited<ReturnType<typeof getCommodityMyProducts>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommodityMyProducts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Все товары текущего продавца
+ */
+
+export function useGetCommodityMyProducts<TData = Awaited<ReturnType<typeof getCommodityMyProducts>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCommodityMyProducts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCommodityMyProductsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+/**
+ * @summary Добавить фото к своему товару (всего не больше 8)
+ */
+export const postCommodityProductIdImages = (
+    id: number,
+    postCommodityProductIdImagesBody: PostCommodityProductIdImagesBody,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+postCommodityProductIdImagesBody.images.forEach(value => formData.append(`images`, value));
+
+      return customInstance<PostCommodityProductIdImages201>(
+      {url: `/commodity/product/${id}/images`, method: 'POST',
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+export const getPostCommodityProductIdImagesMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCommodityProductIdImages>>, TError,{id: number;data: PostCommodityProductIdImagesBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof postCommodityProductIdImages>>, TError,{id: number;data: PostCommodityProductIdImagesBody}, TContext> => {
+
+const mutationKey = ['postCommodityProductIdImages'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCommodityProductIdImages>>, {id: number;data: PostCommodityProductIdImagesBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postCommodityProductIdImages(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCommodityProductIdImagesMutationResult = NonNullable<Awaited<ReturnType<typeof postCommodityProductIdImages>>>
+    export type PostCommodityProductIdImagesMutationBody = PostCommodityProductIdImagesBody
+    export type PostCommodityProductIdImagesMutationError = void
+
+    /**
+ * @summary Добавить фото к своему товару (всего не больше 8)
+ */
+export const usePostCommodityProductIdImages = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCommodityProductIdImages>>, TError,{id: number;data: PostCommodityProductIdImagesBody}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postCommodityProductIdImages>>,
+        TError,
+        {id: number;data: PostCommodityProductIdImagesBody},
+        TContext
+      > => {
+      return useMutation(getPostCommodityProductIdImagesMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Удалить фото своего товара (единственное удалить нельзя)
+ */
+export const deleteCommodityProductIdImagesImageId = (
+    id: number,
+    imageId: number,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<DeleteCommodityProductIdImagesImageId200>(
+      {url: `/commodity/product/${id}/images/${imageId}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+export const getDeleteCommodityProductIdImagesImageIdMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, TError,{id: number;imageId: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, TError,{id: number;imageId: number}, TContext> => {
+
+const mutationKey = ['deleteCommodityProductIdImagesImageId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, {id: number;imageId: number}> = (props) => {
+          const {id,imageId} = props ?? {};
+
+          return  deleteCommodityProductIdImagesImageId(id,imageId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCommodityProductIdImagesImageIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>>
+
+    export type DeleteCommodityProductIdImagesImageIdMutationError = void
+
+    /**
+ * @summary Удалить фото своего товара (единственное удалить нельзя)
+ */
+export const useDeleteCommodityProductIdImagesImageId = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>, TError,{id: number;imageId: number}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCommodityProductIdImagesImageId>>,
+        TError,
+        {id: number;imageId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteCommodityProductIdImagesImageIdMutationOptions(options), queryClient);
     }

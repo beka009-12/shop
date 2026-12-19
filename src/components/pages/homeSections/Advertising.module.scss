@@ -543,3 +543,10 @@
     }
   }
 }
+
+// Over the theme gradient and under the text, so any picture stays readable
+.slideImage {
+  object-fit: cover;
+  opacity: 0.25;
+  pointer-events: none;
+}

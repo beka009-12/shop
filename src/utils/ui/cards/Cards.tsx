@@ -20,6 +20,7 @@ const Cards: FC<Product> = ({
   productImages = [],
   price,
   newPrice,
+  variants = [],
 }) => {
   const images = productImages
     .map((img) => img.url)
@@ -148,7 +149,9 @@ const Cards: FC<Product> = ({
           disabled={isInCart}
           onClick={(e) => {
             e.stopPropagation();
-            addToCart(id!);
+            // A card has no size or color picker, so only an unambiguous product can be added from it
+            if (variants.length === 1 && variants[0].id) addToCart(variants[0].id);
+            else router.push(`/product/${id}`);
           }}
           aria-label={isInCart ? "Добавлено в корзину" : "Добавить в корзину"}
         >
